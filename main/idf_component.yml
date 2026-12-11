@@ -1,0 +1,15 @@
+dependencies:
+  idf:
+    version: ">=5.0.0"
+
+  espressif/qrcode:
+    version: "*"
+
+  espressif/esp_rainmaker:
+    version: "*"
+
+  espressif/esp_insights:
+    version: "*"
+
+  espressif/led_strip:
+    version: "^2.5.0"
