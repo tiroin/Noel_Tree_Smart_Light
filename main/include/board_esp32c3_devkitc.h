@@ -15,12 +15,12 @@
 #ifndef __BOARD_ESP32C3_DEVKITC_H__
 #define __BOARD_ESP32C3_DEVKITC_H__
 
-#define LIGHT_BUTTON_GPIO          9    /* This is the button that is used for toggling the output */
+#define LIGHT_BUTTON_GPIO          9    /* Nut BOOT: bam de chuyen hieu ung */
 #define LIGHT_BUTTON_ACTIVE_LEVEL  0
 
 /* BAI 8: khong dung light_driver (den RGB PWM) nen bo cac LIGHT_GPIO_RED/GREEN/BLUE/COLD/WARM,
- * LIGHT_FADE_PERIOD_MS, LIGHT_BLINK_PERIOD_MS, LIGHT_FREQ_HZ. Cac chan duoi day khong trung chan nao
- * cua bai 1-7 (3, 4, 5, 7, 10) va nut nhan (9). */
+ * LIGHT_FADE_PERIOD_MS, LIGHT_BLINK_PERIOD_MS, LIGHT_FREQ_HZ.
+ * Cac chan dung: nut 9, LED 6, motor 3/4/5. Tranh GPIO2, 8, 9 (strapping) cho motor/LED. */
 
 /**
  * @brief Day LED WS2815 12V (light_driver_final)
@@ -32,12 +32,13 @@
 
 /**
  * @brief Ban xoay L298N (motor_driver_final)
+ *        Da doi tu GPIO0/1/2 sang GPIO3/4/5 (chan thuong, khong phai chan RTC/strapping)
  */
-#define MOTOR_GPIO_EN       0       /* ENA (PWM). Thao jumper ENA tren module L298N */
-#define MOTOR_GPIO_IN1      1
-#define MOTOR_GPIO_IN2      2       /* GPIO2 la chan strapping nhung ngo vao L298N khong anh huong luc boot */
+#define MOTOR_GPIO_EN       3       /* ENA (PWM). Thao jumper ENA tren module L298N */
+#define MOTOR_GPIO_IN1      4
+#define MOTOR_GPIO_IN2      5
 #define MOTOR_PWM_FREQ_HZ   1000    /* ha xuong 1000Hz de motor co luc keo tot o toc do thap */
-#define MOTOR_MIN_DUTY_PCT  15      /* duty thap nhat du de motor nhuc nhich */
-#define MOTOR_MAX_DUTY_PCT  30      /* gioi han toi da thap de quay sieu cham */
+#define MOTOR_MIN_DUTY_PCT  40      /* duty thap nhat du de motor bat dau quay (qua L298N sut ~2V). Tang/giam khi test */
+#define MOTOR_MAX_DUTY_PCT  100     /* duty toi da; ha xuong neu motor quay qua nhanh */
 
 #endif /**< __BOARD_ESP32C3_DEVKITC_H__ */

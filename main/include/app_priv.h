@@ -85,6 +85,12 @@ esp_err_t app_light_set_hue(uint16_t hue);
 esp_err_t app_light_set_saturation(uint16_t saturation);
 
 /**
+ * @brief Nút nhấn vật lý: chuyển sang hiệu ứng kế tiếp, đồng bộ với app RainMaker
+ *        (định nghĩa trong app_main.c)
+ */
+void app_button_next_effect(void);
+
+/**
  * @brief 
  * 
  * @return esp_err_t 

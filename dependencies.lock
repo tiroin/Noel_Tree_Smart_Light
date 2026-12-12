@@ -69,6 +69,16 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 1.3.4
+  espressif/esp_jpeg:
+    component_hash: 47d19eac5f76fac06798c04f4d2579c7ab26fd33280ed10f43d8895175376bdf
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.3.2
   espressif/esp_rainmaker:
     component_hash: a8cefebe67cbcbf12dc7941b74f97eeb0a343192fa3551532125dd5f898a4dbf
     dependencies:
@@ -129,7 +139,7 @@ dependencies:
       type: service
     version: 1.3.3
   espressif/esp_secure_cert_mgr:
-    component_hash: 0b83e150f48d6839f0a0a8753850be55a51cc298cfca7658f21d355d5f41dd67
+    component_hash: fbd4c1b2bd6e6ad0aff2c098912c1939659cc0602cb580cdf250da9171ddb6d5
     dependencies:
     - name: idf
       require: private
@@ -137,7 +147,7 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 2.9.3
+    version: 2.9.4
   espressif/jsmn:
     component_hash: 9b2f6ba1e0fdac1a25e8f1b5a03bfbc8069b43980c62bba225d521ee6cefc6d0
     dependencies:
@@ -189,7 +199,7 @@ dependencies:
       type: service
     version: 1.15.1
   espressif/network_provisioning:
-    component_hash: ac8dc8e10dd26b0307697049f6358caa1d17696db2e23903512098b7ad86f848
+    component_hash: 870326549f936b1c1b7afbaedcecb6b11018f01692348c6b64c142ed8655d168
     dependencies:
     - name: espressif/json_generator
       registry_url: https://components.espressif.com
@@ -201,7 +211,7 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 1.4.0
+    version: 1.5.0
   espressif/qrcode:
     component_hash: 31e70991ce22f28d73a4386417fc9c0993f61e1aab1832474fd9e3db8da9dcbd
     dependencies: []
@@ -328,13 +338,14 @@ dependencies:
   idf:
     source:
       type: idf
-    version: 5.5.5
+    version: 5.4.2
 direct_dependencies:
 - espressif/esp_insights
+- espressif/esp_jpeg
 - espressif/esp_rainmaker
 - espressif/led_strip
 - espressif/qrcode
 - idf
-manifest_hash: 72a88f748241f0acdfaa3878d384cac8d952055d26c5642f6f54431b80da4fd0
+manifest_hash: 32d8f9bd61098bcdd940dfc879bc176cb8ed473c6b4b005afaec006a4a29cbdf
 target: esp32c3
 version: 2.0.0

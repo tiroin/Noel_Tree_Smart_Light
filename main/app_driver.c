@@ -39,7 +39,9 @@ void app_motor_set_app_enabled(bool enabled)
 
 static void push_btn_cb(void *arg)
 {
-    app_driver_set_state(!g_output_state);
+    /* Mỗi lần bấm: chuyển hiệu ứng kế tiếp (đồng bộ với app RainMaker) */
+    ESP_LOGI(TAG, "Button pressed (GPIO %d)", LIGHT_BUTTON_GPIO);
+    app_button_next_effect();
 }
 
 static void factory_reset_trigger(void *arg)

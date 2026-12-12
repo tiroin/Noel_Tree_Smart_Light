@@ -10,6 +10,7 @@ static led_strip_handle_t strip;
 static SemaphoreHandle_t lock;
 static uint32_t led_count;
 static uint32_t max_pct = 100;
+static bool rgb_order = false;
 static bool on = false;
 static uint32_t H = 0, S = 100, V = 25;
 
@@ -32,6 +33,13 @@ static void hsv2rgb(uint32_t h, uint32_t s, uint32_t v, uint8_t *r, uint8_t *g, 
     }
 }
 
+/* led_strip v2.5 chi co LED_PIXEL_FORMAT_GRB; neu rgb_order=true thi hoan doi R<->G */
+static esp_err_t set_pixel_rgb(uint32_t idx, uint8_t r, uint8_t g, uint8_t b)
+{
+    return rgb_order ? led_strip_set_pixel(strip, idx, g, r, b)
+                     : led_strip_set_pixel(strip, idx, r, g, b);
+}
+
 /* Ghi mau dong nhat (theo H,S,V,on) len ca day roi day ra den. Goi khi dang giu khoa. */
 static esp_err_t refresh(void)
 {
@@ -40,7 +48,7 @@ static esp_err_t refresh(void)
         hsv2rgb(H, S, V * max_pct / 100, &r, &g, &b);
     }
     for (uint32_t i = 0; i < led_count; i++) {
-        led_strip_set_pixel(strip, i, r, g, b);
+        set_pixel_rgb(i, r, g, b);
     }
     return led_strip_refresh(strip);
 }
@@ -62,6 +70,7 @@ esp_err_t light_final_init(const light_driver_final_config_t *cfg)
 
     led_count = cfg->led_count;
     max_pct = (cfg->max_percent >= 1 && cfg->max_percent <= 100) ? cfg->max_percent : 100;
+    rgb_order = cfg->rgb_order;
 
     lock = xSemaphoreCreateMutex();
     ESP_RETURN_ON_FALSE(lock, ESP_ERR_NO_MEM, TAG, "no mem for mutex");
@@ -69,7 +78,7 @@ esp_err_t light_final_init(const light_driver_final_config_t *cfg)
     led_strip_config_t strip_cfg = {
         .strip_gpio_num = cfg->gpio,
         .max_leds = led_count,
-        .led_pixel_format = cfg->rgb_order ? LED_PIXEL_FORMAT_RGB : LED_PIXEL_FORMAT_GRB,
+        .led_pixel_format = LED_PIXEL_FORMAT_GRB,
         .led_model = LED_MODEL_WS2812,              /* WS2815 cung giao thuc 800kHz */
     };
     /* SPI + DMA: on dinh hon RMT khi Wi-Fi hoat dong (RMT cua ESP32-C3 khong co DMA) */
@@ -108,7 +117,7 @@ esp_err_t light_final_pixel_hsv(int index, uint32_t h, uint32_t s, uint32_t v)
     uint8_t r, g, b;
     hsv2rgb(h, s, v * max_pct / 100, &r, &g, &b);
     xSemaphoreTake(lock, portMAX_DELAY);
-    esp_err_t e = led_strip_set_pixel(strip, index, r, g, b);
+    esp_err_t e = set_pixel_rgb((uint32_t)index, r, g, b);
     xSemaphoreGive(lock);
     return e;
 }
@@ -122,7 +131,7 @@ esp_err_t light_final_fill_hsv(uint32_t h, uint32_t s, uint32_t v)
     hsv2rgb(h, s, v * max_pct / 100, &r, &g, &b);
     xSemaphoreTake(lock, portMAX_DELAY);
     for (uint32_t i = 0; i < led_count; i++) {
-        led_strip_set_pixel(strip, i, r, g, b);
+        set_pixel_rgb(i, r, g, b);
     }
     xSemaphoreGive(lock);
     return ESP_OK;

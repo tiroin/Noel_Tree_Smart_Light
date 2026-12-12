@@ -61,7 +61,24 @@
 #include "light_driver_final.h"        /* API từng bóng (light_final_pixel_hsv, ...) */
 #include "motor_driver_final.h"        /* bàn xoay (L298N) */
 extern void app_motor_set_app_enabled(bool enabled);
+#endif
+#include "esp_diagnostics.h"           /* ESP_DIAG_EVENT: event tuy chinh len Insights */
+#include "esp_diagnostics_variables.h"   /* variable: do sang, mau... len Insights */
 
+#if APP_HW_XMAS
+static const char *TAG = "xmas_tree";
+#else
+static const char *TAG = "rainmaker_insight";
+#endif
+
+/* Tag cua ESP_DIAG_EVENT: Insights chi luu toi da 16 ky tu,
+ * ma "rainmaker_insight" dai 17 ky tu nen dung tag ngan rieng cho event */
+#define EVT_TAG             "light"
+
+/* Tag cua variable (toi da 16 ky tu; key cua tung variable cung toi da 16 ky tu) */
+#define VAR_TAG             "light"
+
+#if APP_HW_XMAS
 /* Theo dõi Wi-Fi để gửi Warning (mạng kém) và Error (mất mạng) lên ESP Insights */
 static void wifi_insights_event_handler(void *arg, esp_event_base_t event_base,
                                         int32_t event_id, void *event_data)
@@ -88,21 +105,6 @@ static void wifi_rssi_monitor_task(void *arg)
     }
 }
 #endif
-#include "esp_diagnostics.h"           /* ESP_DIAG_EVENT: event tuy chinh len Insights */
-#include "esp_diagnostics_variables.h"   /* variable: do sang, mau... len Insights */
-
-#if APP_HW_XMAS
-static const char *TAG = "xmas_tree";
-#else
-static const char *TAG = "rainmaker_insight";
-#endif
-
-/* Tag cua ESP_DIAG_EVENT: Insights chi luu toi da 16 ky tu,
- * ma "rainmaker_insight" dai 17 ky tu nen dung tag ngan rieng cho event */
-#define EVT_TAG             "light"
-
-/* Tag cua variable (toi da 16 ky tu; key cua tung variable cung toi da 16 ky tu) */
-#define VAR_TAG             "light"
 
 /* esp-insights co 2 bo API variable, tuy menuconfig:
  *  - CONFIG_ESP_INSIGHTS_META_VERSION_10 = y (metadata 1.0, DANG DUNG o du an nay):
@@ -280,14 +282,36 @@ static void apply_saved(void)
     app_light_set_power(saved_power);
 }
 
-/* Chọn hiệu ứng; các công tắc hiệu ứng khác tự tắt trên app/Alexa */
+/* Chọn hiệu ứng; công tắc hiệu ứng trước đó tự tắt trên app/Alexa.
+ * Chỉ báo MQTT cho đúng 1 công tắc cũ (các công tắc khác vốn đã OFF) để
+ * không cạn "budget" MQTT của RainMaker/Insights. */
 static void set_effect(effect_t e)
 {
+    effect_t prev = current_effect;
     current_effect = e;
-    for (int i = 1; i < EFFECT_COUNT; i++) {
-        if (i != (int)e) {
-            report_power(effect_devices[i], false);
-        }
+    if (prev != EFFECT_NONE && prev != e) {
+        report_power(effect_devices[prev], false);
+    }
+}
+
+/* Nút nhấn vật lý (GPIO9): mỗi lần bấm chuyển sang hiệu ứng kế tiếp:
+ *   None -> Rainbow -> Disco -> ... -> Chase -> None (quay lại màu người dùng đặt)
+ * Công tắc hiệu ứng tương ứng trên app cũng được cập nhật.
+ * Khai báo trong app_priv.h */
+void app_button_next_effect(void)
+{
+    int next = (int)current_effect + 1;
+    if (next >= EFFECT_COUNT) {
+        next = EFFECT_NONE;
+    }
+    effect_t e = (effect_t)next;
+
+    ESP_LOGI(TAG, "Button: hieu ung -> %s", effect_names[e]);
+    ESP_DIAG_EVENT(EVT_TAG, "Nut nhan: hieu ung %s", effect_names[e]);
+
+    set_effect(e);                          /* tắt công tắc hiệu ứng cũ trên app */
+    if (e != EFFECT_NONE) {
+        report_power(effect_devices[e], true);  /* bật công tắc hiệu ứng mới trên app */
     }
 }
 
