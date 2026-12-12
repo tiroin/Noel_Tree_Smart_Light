@@ -34,6 +34,7 @@ Smart Christmas Tree LED & Motorized Turntable controller built on **ESP32-C3** 
 ├── sdkconfig
 ├── sdkconfig.defaults
 ├── dependencies.lock
+├── android_app/           # Customized ESP RainMaker Android app ("Noel w TSunset")
 ├── components/
 │   ├── app_storage/
 │   ├── app_wifi/
@@ -62,4 +63,12 @@ idf.py build
 idf.py -p COMx flash monitor
 ```
 
-> Adapted from Espressif's *ESP32-C3 Wireless Adventure* IoT project framework.
+## Android App (`android_app/`)
+
+Customized **ESP RainMaker Android** application (`Noel w TSunset`) with updated branding, theme/colors, home screen, device/parameter UI, and about screen.
+
+1. Open `android_app/` in **Android Studio**.
+2. Let Gradle sync (Android Studio generates `local.properties`, and `app/build.gradle` auto-creates `google-services.json` from `google-services.json.template` if missing).
+3. Build and run on an Android device (`minSdk 27`, `targetSdk 35`).
+
+> Adapted from Espressif's *ESP32-C3 Wireless Adventure* IoT project framework and *ESP RainMaker Android*.
